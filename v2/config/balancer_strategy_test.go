@@ -23,12 +23,19 @@ func TestServerBalancerStrategySurvivesBuild(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	found := false
+	found, foundAuto := false, false
 	for _, out := range built.Outbounds {
-		if out.Tag != "region" {
-			if group, ok := out.Options.(*option.BalancerOutboundOptions); ok && group.Strategy == "lowest-delay" && group.Tolerance != 0 {
-				t.Fatal("generated lowest-delay group must default to strict selection")
+		if out.Tag == OutboundRoundRobinTag {
+			group, ok := out.Options.(*option.BalancerOutboundOptions)
+			if !ok || group.Strategy != "failover" || group.Tolerance != 0 || group.InterruptExistConnections {
+				t.Fatalf("automatic group must use ordered failover: %#v", out.Options)
 			}
+			if len(group.Outbounds) != 2 || group.Outbounds[0] != "node" || group.Outbounds[1] != "region" {
+				t.Fatalf("server order changed: %v", group.Outbounds)
+			}
+			foundAuto = true
+		}
+		if out.Tag != "region" {
 			continue
 		}
 		group, ok := out.Options.(*option.BalancerOutboundOptions)
@@ -39,5 +46,8 @@ func TestServerBalancerStrategySurvivesBuild(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("server group missing")
+	}
+	if !foundAuto {
+		t.Fatal("automatic group missing")
 	}
 }

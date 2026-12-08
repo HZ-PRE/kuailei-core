@@ -1,15 +1,58 @@
 package hcore
 
 import (
+	"context"
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/adapter/outbound"
+	"github.com/sagernet/sing-box/common/monitoring"
+	"github.com/sagernet/sing-box/log"
+	"github.com/sagernet/sing-box/option"
+	"github.com/sagernet/sing-box/protocol/group/balancer"
 	"github.com/sagernet/sing-box/sdm/ipinfo"
+	"github.com/sagernet/sing/service"
 	"testing"
 )
 
 type countryOutbound struct {
 	adapter.Outbound
 	outbound.Adapter
+}
+
+type countryTestManager struct {
+	adapter.OutboundManager
+	node adapter.Outbound
+}
+
+func (m *countryTestManager) Outbound(tag string) (adapter.Outbound, bool) {
+	return m.node, tag == m.node.Tag()
+}
+
+func TestFailoverProxyInfoShowsSelectedGroup(t *testing.T) {
+	node := &countryOutbound{Adapter: outbound.NewAdapter("vless", "香港", []string{"tcp", "udp"}, nil)}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	ctx = service.ContextWith[adapter.OutboundManager](ctx, &countryTestManager{node: node})
+	logger := log.NewNOPFactory().Logger()
+	monitor, err := monitoring.NewOutboundMonitoring(ctx, logger, option.MonitoringOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx = service.ContextWithPtr(ctx, monitor)
+	group, err := balancer.NewLoadBalance(ctx, nil, logger, "自动选择", option.BalancerOutboundOptions{
+		Outbounds: []string{"香港"}, Strategy: balancer.StrategyFailover,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := group.(*balancer.Balancer)
+	if err := b.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	info := (&SdmInstance{}).GetProxyInfo(nil, b)
+	if info.GetGroupSelectedTagDisplay() != "香港" || info.GetGroupSelectedTag() != "香港" {
+		t.Fatalf("failover must expose selected group, not strategy name: %v", info)
+	}
 }
 
 // Explicit methods resolve the embedded interface/adapter ambiguity.

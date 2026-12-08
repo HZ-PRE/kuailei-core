@@ -176,48 +176,13 @@ func setOutbounds(options *option.Options, input *option.Options, opt *SdmOption
 			opt.ConnectionTestUrls = []string{opt.ConnectionTestUrl}
 		}
 	}
-	// urlTest := option.Outbound{
-	// 	Type: C.TypeURLTest,
-	// 	Tag:  OutboundURLTestTag,
-	// 	Options: &option.URLTestOutboundOptions{
-	// 		Outbounds: tags,
-	// 		URL:       opt.ConnectionTestUrl,
-	// 		URLs:      opt.ConnectionTestUrls,
-	// 		Interval:  badoption.Duration(opt.URLTestInterval.Duration()),
-	// 		// IdleTimeout: badoption.Duration(opt.URLTestIdleTimeout.Duration()),
-	// 		Tolerance:                 50,
-	// 		IdleTimeout:               badoption.Duration(opt.URLTestInterval.Duration().Nanoseconds() * 3),
-	// 		InterruptExistConnections: false,
-	// 	},
-	// }
 	balancer := option.Outbound{
 		Type: C.TypeBalancer,
 		Tag:  OutboundRoundRobinTag,
 		Options: &option.BalancerOutboundOptions{
-			Outbounds:            tags,
-			Strategy:             opt.BalancerStrategy,
-			DelayAcceptableRatio: 2,
-			// URL:       opt.ConnectionTestUrl,
-			// URLs:      opt.ConnectionTestUrls,
-			// Interval:  badoption.Duration(opt.URLTestInterval.Duration()),
-			// IdleTimeout: badoption.Duration(opt.URLTestIdleTimeout.Duration()),
-			// IdleTimeout:               badoption.Duration(opt.URLTestInterval.Duration().Nanoseconds() * 3),
-			InterruptExistConnections: true,
-		},
-	}
-	urlTest := option.Outbound{
-		Type: C.TypeBalancer,
-		Tag:  OutboundURLTestTag,
-		Options: &option.BalancerOutboundOptions{
-			Outbounds:            tags,
-			Strategy:             "lowest-delay",
-			DelayAcceptableRatio: 2,
-			// URL:       opt.ConnectionTestUrl,
-			// URLs:      opt.ConnectionTestUrls,
-			// Interval:  badoption.Duration(opt.URLTestInterval.Duration()),
-			// IdleTimeout: badoption.Duration(opt.URLTestIdleTimeout.Duration()),
-			// IdleTimeout:               badoption.Duration(opt.URLTestInterval.Duration().Nanoseconds() * 3),
-			InterruptExistConnections: true,
+			Outbounds:                 tags,
+			Strategy:                  "failover",
+			InterruptExistConnections: false,
 		},
 	}
 	if len(tags) == 0 {
@@ -238,8 +203,8 @@ func setOutbounds(options *option.Options, input *option.Options, opt *SdmOption
 			selectorTags = append([]string{balancer.Tag}, selectorTags...)
 			defaultSelect = balancer.Tag
 		} else {
-			outbounds = append([]option.Outbound{balancer, urlTest}, outbounds...)
-			selectorTags = append([]string{balancer.Tag, urlTest.Tag}, selectorTags...)
+			outbounds = append([]option.Outbound{balancer}, outbounds...)
+			selectorTags = append([]string{balancer.Tag}, selectorTags...)
 			defaultSelect = balancer.Tag
 
 		}

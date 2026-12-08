@@ -39,8 +39,8 @@ func (h *SdmInstance) GetProxyInfo(url_test_history *adapter.URLTestHistory, det
 	if tag := monitoring.RealTag(detour); tag != "" {
 		dtag := TrimTagName(tag)
 		out.GroupSelectedTagDisplay = &dtag
-		if balancer, ok := detour.(*balancer.Balancer); ok {
-			if stg := balancer.Strategy(); stg != "lowest-delay" {
+		if groupBalancer, ok := detour.(*balancer.Balancer); ok {
+			if stg := groupBalancer.Strategy(); stg != balancer.StrategyLowestDelay && stg != balancer.StrategyFailover {
 				out.GroupSelectedTagDisplay = &stg
 			}
 		}
