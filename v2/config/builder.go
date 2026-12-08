@@ -186,7 +186,7 @@ func setOutbounds(options *option.Options, input *option.Options, opt *SdmOption
 		},
 	}
 	if len(tags) == 0 {
-		return fmt.Errorf("no selectable SS+ or VLESS nodes")
+		return fmt.Errorf("no selectable nodes")
 	}
 	defaultSelect := tags[0]
 
