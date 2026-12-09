@@ -99,6 +99,7 @@ func BuildConfig(ctx context.Context, hopts *SdmOptions, inputOpt *ReadOptions) 
 	if err := setRoutingOptions(&options, hopts, input.Route); err != nil {
 		return nil, err
 	}
+	addAPIDirectRules(&options, hopts)
 
 	return &options, nil
 }
