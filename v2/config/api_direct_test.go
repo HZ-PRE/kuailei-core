@@ -13,7 +13,7 @@ import (
 
 func TestAPIDirectBeforeBusinessRoutingAndDNS(t *testing.T) {
 	ctx := include.Context(context.Background())
-	content := `{"outbounds":[{"type":"vless","tag":"node","server":"127.0.0.1","server_port":443,"uuid":"00000000-0000-4000-8000-000000000001"}],"route":{"rules":[{"domain":["api.example"],"action":"reject"}]}}`
+	content := `{"outbounds":[{"type":"vlex","tag":"node","server":"127.0.0.1","server_port":443,"passwd":"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=","server_name":"example.com","public_key":"jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0","short_id":"abcd"}],"route":{"rules":[{"domain":["api.example"],"action":"reject"}]}}`
 	for _, mode := range []string{"rule", "global"} {
 		for _, full := range []bool{false, true} {
 			opts := DefaultSdmOptions()

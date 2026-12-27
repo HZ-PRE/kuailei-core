@@ -34,11 +34,10 @@ define Package/sdm-core
 endef
 
 define Package/sdm-core/description
-  Sdm is a universal proxy platform which supports hysteria, SOCKS, Shadowsocks,
-  ShadowTLS, Tor, trojan, VLess, VMess, WireGuard and so on.
+  Sdm supports VLEX and SS+ proxy nodes.
 endef
 
-GO_PKG_TAGS:=with_gvisor,with_quic,with_wireguard,with_ech,with_utls,with_clash_api,with_grpc,with_low_memory,with_conntrack
+GO_PKG_TAGS:=with_gvisor,with_quic,with_ech,with_utls,with_clash_api,with_low_memory,with_conntrack
 
 define Package/sdm-core/conffiles
 /etc/config/sdm

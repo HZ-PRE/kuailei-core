@@ -3,7 +3,6 @@ package config
 import (
 	"bytes"
 	"context"
-	_ "embed"
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 	"fmt"
@@ -14,14 +13,7 @@ import (
 	"github.com/sagernet/sing-box/option"
 	SJ "github.com/sagernet/sing/common/json"
 	"github.com/sdm/ray2sing/ray2sing"
-	"github.com/xmdhs/clash2singbox/convert"
-	clash2singmodel "github.com/xmdhs/clash2singbox/model"
-	"github.com/xmdhs/clash2singbox/model/clash"
-	"gopkg.in/yaml.v3"
 )
-
-//go:embed config.json.template
-var configByte []byte
 
 func ReadContent(ctx context.Context, opt *ReadOptions) ([]byte, error) {
 	if opt.Content == "" {
@@ -73,29 +65,11 @@ func parseConfigContent(ctx context.Context, content []byte, debug bool, configO
 		return patchConfigStr(ctx, normalized, "SingboxParser", configOpt)
 	}
 
-	clashObj := clash.Clash{}
-	if err := yaml.Unmarshal(content, &clashObj); err == nil && clashObj.Proxies != nil {
-		if len(clashObj.Proxies) == 0 {
-			return nil, fmt.Errorf("[ClashParser] no outbounds found")
-		}
-		converted, endpoints, err := convert.Clash2sing(clashObj, clash2singmodel.SINGLATEST)
-		if err != nil {
-			return nil, fmt.Errorf("[ClashParser] converting clash to sing-box error: %w", err)
-		}
-		output := configByte
-		output, err = convert.Patch(output, converted, endpoints, "", "", nil)
-		if err != nil {
-			return nil, fmt.Errorf("[ClashParser] patching clash config error: %w", err)
-		}
-		return patchConfigStr(ctx, output, "ClashParser", configOpt)
+	nodes, err := ray2sing.Ray2SingboxOptions(ctx, string(content), false)
+	if err != nil {
+		return nil, fmt.Errorf("invalid VLEX subscription: %w", err)
 	}
-
-	v2ray, err := ray2sing.Ray2SingboxOptions(ctx, string(content), configOpt.UseXrayCoreWhenPossible)
-	if err == nil {
-		return patchConfigOptions(ctx, v2ray, "V2rayParser", configOpt)
-	}
-
-	return nil, fmt.Errorf("unable to determine config format")
+	return patchConfigOptions(ctx, nodes, "VLEX", configOpt)
 }
 
 // Preserve raw section values: node objects are decoded into typed options only

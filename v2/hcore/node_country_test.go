@@ -28,7 +28,7 @@ func (m *countryTestManager) Outbound(tag string) (adapter.Outbound, bool) {
 }
 
 func TestFailoverProxyInfoShowsSelectedGroup(t *testing.T) {
-	node := &countryOutbound{Adapter: outbound.NewAdapter("vless", "香港", []string{"tcp", "udp"}, nil)}
+	node := &countryOutbound{Adapter: outbound.NewAdapter("vlex", "香港", []string{"tcp", "udp"}, nil)}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	ctx = service.ContextWith[adapter.OutboundManager](ctx, &countryTestManager{node: node})
@@ -64,7 +64,7 @@ func (n *countryOutbound) DisplayType() string    { return n.Adapter.DisplayType
 func (n *countryOutbound) IsReady() bool          { return true }
 
 func TestConfiguredCountryIndependentOfCachedIP(t *testing.T) {
-	node := &countryOutbound{Adapter: outbound.NewAdapter("vless", "node", []string{"tcp"}, nil)}
+	node := &countryOutbound{Adapter: outbound.NewAdapter("vlex", "node", []string{"tcp"}, nil)}
 	node.SetCountryCode(" jp ")
 	h := &SdmInstance{}
 	result := h.GetProxyInfo(&adapter.URLTestHistory{Delay: 42, IpInfo: &ipinfo.IpInfo{IP: "192.0.2.1", CountryCode: "US"}}, node)
@@ -95,7 +95,7 @@ func (g *countryGroup) All() []string {
 
 func TestConfiguredCountryFollowsNestedSelection(t *testing.T) {
 	node := func(tag, code string) *countryOutbound {
-		out := &countryOutbound{Adapter: outbound.NewAdapter("vless", tag, []string{"tcp"}, nil)}
+		out := &countryOutbound{Adapter: outbound.NewAdapter("vlex", tag, []string{"tcp"}, nil)}
 		out.SetCountryCode(code)
 		return out
 	}

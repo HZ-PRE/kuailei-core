@@ -37,7 +37,7 @@ bash <(curl -Ls https://raw.githubusercontent.com/sdm/sdm-core/main/installer.sh
 
 ## ✨ Key Features
 
-- **🌐 Multi-Protocol Support**: Naive, Mieru, Hysteria, SOCKS, Shadowsocks, ShadowTLS, Tor, Trojan, VLess, VMess, WireGuard, and more.
+- **🌐 Proxy protocols** VLEX and SS+.
 - **📱 Cross-Platform**: Powering Sdm on Android, macOS, Linux, Windows, and iOS.
 - **🔌 Extension System**: Powerful third-party extension capability to modify configs and add custom features.
 - **⚡ High Performance**: Optimized core built on top of `sing-box` for maximum speed and stability.

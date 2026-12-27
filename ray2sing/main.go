@@ -15,7 +15,7 @@ import (
 )
 
 var examples = map[string][]string{
-	"vless": {"vless://00000000-0000-4000-8000-000000000001@example.com:443?security=tls&type=ws#VLESS"},
+	"vlex": {"vlex://AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8%3D@127.0.0.1:443?sni=primary.example&pbk=jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0&sid=abcd#VLEX"},
 }
 
 func main() {

@@ -13,7 +13,7 @@ func TestPersistenceAndAuthentication(t *testing.T) {
 	if err := Initialize(base); err != nil {
 		t.Fatal(err)
 	}
-	plain := []byte(`{"outbounds":[{"type":"vless","uuid":"private-fixture-marker"}]}`)
+	plain := []byte(`{"outbounds":[{"type":"vlex","uuid":"private-fixture-marker"}]}`)
 	path := filepath.Join(t.TempDir(), "profile.bin")
 	if err := WriteFile(path, plain); err != nil {
 		t.Fatal(err)

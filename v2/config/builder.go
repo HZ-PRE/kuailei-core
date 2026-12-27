@@ -64,7 +64,7 @@ var (
 func BuildConfig(ctx context.Context, hopts *SdmOptions, inputOpt *ReadOptions) (*option.Options, error) {
 
 	if hopts.Warp.EnableWarp || hopts.Warp2.EnableWarp {
-		return nil, fmt.Errorf("WARP is not supported; use SS+ or VLESS")
+		return nil, fmt.Errorf("WARP is not supported; use SS+ or VLEX")
 	}
 	input, err := ReadSingOptions(ctx, inputOpt)
 	if err != nil {
@@ -87,9 +87,9 @@ func BuildConfig(ctx context.Context, hopts *SdmOptions, inputOpt *ReadOptions) 
 		return nil, err
 	}
 	staticIPs := make(map[string][]string)
-	// staticIPs["api.cloudflareclient.com"] = []string{"104.16.192.82", "2606:4700::6810:1854", getRandomWarpIP()}
+
 	// setNTP(&options)
-	if err := setOutbounds(&options, input, hopts, &staticIPs); err != nil {
+	if err := setOutbounds(&options, input, hopts); err != nil {
 		return nil, err
 	}
 	if err := setDns(&options, hopts, &staticIPs); err != nil {
@@ -135,7 +135,7 @@ func getHostnameIfNotIP(inp string) (string, error) {
 	return "", fmt.Errorf("not a hostname: %s", inp)
 }
 
-func setOutbounds(options *option.Options, input *option.Options, opt *SdmOptions, staticIPs *map[string][]string) error {
+func setOutbounds(options *option.Options, input *option.Options, opt *SdmOptions) error {
 	var outbounds []option.Outbound
 	var tags []string
 	// OutboundMainProxyTag = OutboundSelectTag
@@ -148,11 +148,13 @@ func setOutbounds(options *option.Options, input *option.Options, opt *SdmOption
 		if contains(PredefinedOutboundTags, out.Tag) {
 			continue
 		}
-		outbound, err := patchOutbound(out, *opt, staticIPs)
-		if err != nil {
-			return err
+		if out.Type == C.TypeDirect && opt.TLSTricks.EnableFragment {
+			if wrapper, ok := out.Options.(option.DialerOptionsWrapper); ok {
+				dial := wrapper.TakeDialerOptions()
+				dial.TCPFastOpen = false
+				wrapper.ReplaceDialerOptions(dial)
+			}
 		}
-		out = *outbound
 
 		switch out.Type {
 		case C.TypeBlock, C.TypeDNS:
@@ -236,12 +238,6 @@ func setOutbounds(options *option.Options, input *option.Options, opt *SdmOption
 				Options: &option.DirectOutboundOptions{
 					DialerOptions: option.DialerOptions{
 						ConnectTimeout: badoption.Duration(5 * time.Second),
-
-						// TLSFragment: option.TLSFragmentOptions{
-						// 	Enabled: true,
-						// 	Size:    opt.TLSTricks.FragmentSize,
-						// 	Sleep:   opt.TLSTricks.FragmentSleep,
-						// },
 					},
 				},
 			},
@@ -562,11 +558,10 @@ func setRoutingOptions(options *option.Options, hopt *SdmOptions, inputRoute *op
 		DefaultOptions: option.DefaultRule{
 			RawDefaultRule: option.RawDefaultRule{
 				DomainSuffix: []string{
-					"api.ip.sb",
-					"ipwho.is",
-					"api.ip.sb",
-					"ipinfo.io",
-					"geolocation-db.com",
+					"api.ip.sb", "api.ipify.org",
+					"ipwho.is", "ipv4.myexternalip.com",
+					"ipinfo.io", "v4.ident.me",
+					"geolocation-db.com", "ipv4.icanhazip.com",
 				},
 				IPCIDR: []string{"8.8.8.8/32", "1.1.1.1/32", "223.5.5.5/32", "114.114.114.114/32", "223.6.6.6/32", "119.29.29.29/32"},
 			},

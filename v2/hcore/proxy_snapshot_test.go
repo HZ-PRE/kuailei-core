@@ -23,7 +23,7 @@ func snapshotFixture(count int) ([]adapter.Outbound, func(string) (adapter.Outbo
 	var tags []string
 	for i := 0; i < count; i++ {
 		tag := fmt.Sprintf("node-%d", i)
-		node := &countryOutbound{Adapter: outbound.NewAdapter("vless", tag, []string{"tcp"}, nil)}
+		node := &countryOutbound{Adapter: outbound.NewAdapter("vlex", tag, []string{"tcp"}, nil)}
 		nodes[tag] = node
 		outbounds = append(outbounds, node)
 		tags = append(tags, tag)

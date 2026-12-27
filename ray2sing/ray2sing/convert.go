@@ -3,38 +3,23 @@ package ray2sing
 import (
 	"context"
 	"fmt"
-	"runtime"
-
+	"github.com/sagernet/sing-box/option"
 	"strconv"
 	"strings"
-
-	_ "github.com/sagernet/sing-box/include"
-	"github.com/sagernet/sing-box/option"
-	T "github.com/sagernet/sing-box/option"
-	E "github.com/sagernet/sing/common/exceptions"
 )
 
-var configTypes = map[string]ParserFunc{"vless://": VlessSingbox, "svless://": VlessSingbox}
-
 func GenerateConfigLite(input string, _ bool) (*option.Options, error) {
-	outbounds := []T.Outbound{}
+	outbounds := []option.Outbound{}
 	for _, config := range expandDecodedConfig(input) {
 		if strings.Contains(config, " -> ") {
 			return nil, fmt.Errorf("proxy chains are not supported")
 		}
-		var parser ParserFunc
-		for prefix, candidate := range configTypes {
-			if strings.HasPrefix(config, prefix) {
-				parser = candidate
-				break
-			}
+		if !strings.HasPrefix(config, "vlex://") {
+			return nil, fmt.Errorf("unsupported proxy protocol, use VLEX links or SS+ JSON")
 		}
-		if parser == nil {
-			return nil, fmt.Errorf("unsupported proxy protocol; use SS+ JSON or VLESS")
-		}
-		out, err := parser(config)
+		out, err := VlexSingbox(config)
 		if err != nil {
-			return nil, fmt.Errorf("invalid VLESS configuration: %w", err)
+			return nil, fmt.Errorf("invalid VLEX configuration: %w", err)
 		}
 		if out.Tag == "" {
 			out.Tag = out.Type
@@ -55,20 +40,6 @@ func Ray2Singbox(ctx context.Context, configs string, useXrayWhenPossible bool) 
 	}
 	return convertedData.MarshalJSONContext(ctx)
 }
-func Ray2SingboxOptions(ctx context.Context, configs string, useXrayWhenPossible bool) (out *option.Options, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			out = nil
-			stackTrace := make([]byte, 1024)
-			s := runtime.Stack(stackTrace, false)
-			stackStr := fmt.Sprint(string(stackTrace[:s]))
-			err = E.New("Error in Parsing", r, "Stack trace:", stackStr)
-
-		}
-	}()
-
-	configs, _ = decodeBase64IfNeeded(configs)
-
-	convertedData, err := GenerateConfigLite(configs, useXrayWhenPossible)
-	return convertedData, err
+func Ray2SingboxOptions(_ context.Context, configs string, _ bool) (*option.Options, error) {
+	return GenerateConfigLite(configs, false)
 }

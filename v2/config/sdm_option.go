@@ -11,25 +11,24 @@ import (
 )
 
 type SdmOptions struct {
-	APIDirectHosts          []string `json:"api-direct-hosts,omitempty"`
-	EnableFullConfig        bool     `json:"enable-full-config,omitempty" overridable:"true"`
-	LogLevel                string   `json:"log-level,omitempty"`
-	LogFile                 string   `json:"log-file,omitempty"`
-	EnableClashApi          bool     `json:"enable-clash-api,omitempty"`
-	ClashApiPort            uint16   `json:"clash-api-port,omitempty"`
-	ClashApiSecret          string   `json:"web-secret,omitempty"`
-	Region                  string   `json:"region,omitempty"`
-	BlockAds                bool     `json:"block-ads,omitempty" overridable:"true"`
-	UseXrayCoreWhenPossible bool     `json:"use-xray-core-when-possible,omitempty" overridable:"true"`
-	BalancerStrategy        string   `json:"balancer-strategy,omitempty" overridable:"true"`
+	APIDirectHosts   []string `json:"api-direct-hosts,omitempty"`
+	EnableFullConfig bool     `json:"enable-full-config,omitempty" overridable:"true"`
+	LogLevel         string   `json:"log-level,omitempty"`
+	LogFile          string   `json:"log-file,omitempty"`
+	EnableClashApi   bool     `json:"enable-clash-api,omitempty"`
+	ClashApiPort     uint16   `json:"clash-api-port,omitempty"`
+	ClashApiSecret   string   `json:"web-secret,omitempty"`
+	Region           string   `json:"region,omitempty"`
+	BlockAds         bool     `json:"block-ads,omitempty" overridable:"true"`
+	BalancerStrategy string   `json:"balancer-strategy,omitempty" overridable:"true"`
 	// GeoIPPath        string      `json:"geoip-path"`
 	// GeoSitePath      string      `json:"geosite-path"`
-	Rules     []Rule      `json:"rules,omitempty" overridable:"true"`
-	Warp      WarpOptions `json:"warp,omitempty"`
-	Warp2     WarpOptions `json:"warp2,omitempty"`
-	Mux       MuxOptions  `json:"mux,omitempty" overridable:"true"`
-	TLSTricks TLSTricks   `json:"tls-tricks,omitempty"`
-	EnableNTP bool        `json:"enable-ntp,omitempty"`
+	Rules []Rule      `json:"rules,omitempty" overridable:"true"`
+	Warp  WarpOptions `json:"warp,omitempty"`
+	Warp2 WarpOptions `json:"warp2,omitempty"`
+
+	TLSTricks TLSTricks `json:"tls-tricks,omitempty"`
+	EnableNTP bool      `json:"enable-ntp,omitempty"`
 
 	DNSOptions
 	InboundOptions
@@ -86,16 +85,6 @@ type TLSTricks struct {
 	EnableFragment bool   `json:"enable-fragment,omitempty" overridable:"true"`
 	FragmentSize   string `json:"fragment-size,omitempty" overridable:"true"`
 	FragmentSleep  string `json:"fragment-sleep,omitempty" overridable:"true"`
-	MixedSNICase   bool   `json:"mixed-sni-case,omitempty" overridable:"true"`
-	EnablePadding  bool   `json:"enable-padding,omitempty" overridable:"true"`
-	PaddingSize    string `json:"padding-size,omitempty" overridable:"true"`
-}
-
-type MuxOptions struct {
-	Enable     bool   `json:"enable,omitempty" overridable:"true"`
-	Padding    bool   `json:"padding,omitempty" overridable:"true"`
-	MaxStreams int    `json:"max-streams,omitempty" overridable:"true"`
-	Protocol   string `json:"protocol,omitempty" overridable:"true"`
 }
 
 type WarpOptions struct {
@@ -158,21 +147,12 @@ func DefaultSdmOptions() *SdmOptions {
 		// GeoIPPath:      "geoip.db",
 		// GeoSitePath:    "geosite.db",
 		Rules: []Rule{},
-		Mux: MuxOptions{
-			Enable:     false,
-			Padding:    true,
-			MaxStreams: 8,
-			Protocol:   "h2mux",
-		},
+
 		TLSTricks: TLSTricks{
 			EnableFragment: false,
 			FragmentSize:   "10-100",
 			FragmentSleep:  "50-200",
-			MixedSNICase:   false,
-			EnablePadding:  false,
-			PaddingSize:    "1200-1500",
 		},
-		UseXrayCoreWhenPossible: false,
 	}
 }
 

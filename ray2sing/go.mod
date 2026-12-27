@@ -3,7 +3,6 @@ module github.com/HZ-PRE/ray2sing
 go 1.27
 
 require (
-	github.com/sagernet/sing v0.8.11-0.20260514110501-905ad103a4df
 	github.com/sagernet/sing-box v1.13.0
 	github.com/spf13/cobra v1.10.2
 // github.com/xtls/xray-core v0.0.0-00010101000000-000000000000
@@ -33,7 +32,6 @@ require (
 	github.com/gofrs/uuid/v5 v5.4.0 // indirect
 	github.com/google/btree v1.1.3 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/hashicorp/yamux v0.1.2 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/insomniacslk/dhcp v0.0.0-20260220084031-5adc3eb26f91 // indirect
 	github.com/jsimonetti/rtnetlink v1.4.0 // indirect
@@ -60,11 +58,10 @@ require (
 	github.com/sagernet/netlink v0.0.0-20240612041022-b9a21c07ac6a // indirect
 	github.com/sagernet/nftables v0.3.0-mod.2 // indirect
 	github.com/sagernet/quic-go v0.59.0-sing-box-mod.4 // indirect
-	github.com/sagernet/sing-mux v0.3.4 // indirect
+	github.com/sagernet/sing v0.8.11-0.20260514110501-905ad103a4df // indirect
 	github.com/sagernet/sing-quic v0.6.2-0.20260525051024-9467ede27fb7 // indirect
 	github.com/sagernet/sing-tun v0.8.10-0.20260519125758-eb58efc8915d // indirect
 	github.com/sagernet/sing-vmess v0.2.8-0.20250909125414-3aed155119a1 // indirect
-	github.com/sagernet/smux v1.5.50-sing-box-mod.1 // indirect
 	github.com/sagernet/ws v0.0.0-20231204124109-acfe8907c854 // indirect
 	github.com/sdm/hmrd_multi_resolver_dns v0.0.0-20260429114007-8d809dc33d0e // indirect
 	github.com/spf13/pflag v1.0.9 // indirect
@@ -91,7 +88,6 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20251202230838-ff82c1b0f217 // indirect
 	google.golang.org/grpc v1.79.1 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
-	lukechampine.com/blake3 v1.4.1 // indirect
 )
 
 replace github.com/sagernet/sing-box => ../sdm-sing-box

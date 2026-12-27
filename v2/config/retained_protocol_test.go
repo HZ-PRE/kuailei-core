@@ -19,7 +19,7 @@ func TestEmptyConfigurationReturnsErrorInsteadOfPanicking(t *testing.T) {
 
 func TestRemovedProtocolsRejectedByBothImportFormats(t *testing.T) {
 	ctx := include.Context(context.Background())
-	for _, kind := range []string{"shadowsocks", "vmess", "trojan", "hysteria2", "tuic", "http", "socks", "wireguard"} {
+	for _, kind := range []string{"vless", "svless", "shadowsocks", "vmess", "trojan", "hysteria2", "tuic", "http", "socks", "wireguard"} {
 		t.Run(kind, func(t *testing.T) {
 			for _, content := range []string{
 				`{"outbounds":[{"type":"` + kind + `","server":"127.0.0.1","server_port":443}]}`,
