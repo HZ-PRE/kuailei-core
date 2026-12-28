@@ -175,9 +175,6 @@ func setOutbounds(options *option.Options, input *option.Options, opt *SdmOption
 
 	if len(opt.ConnectionTestUrls) == 0 {
 		opt.ConnectionTestUrls = []string{opt.ConnectionTestUrl, "https://www.google.com/generate_204", "http://captive.apple.com/generate_204", "https://cp.cloudflare.com"}
-		if isBlockedConnectionTestUrl(opt.ConnectionTestUrl) {
-			opt.ConnectionTestUrls = []string{opt.ConnectionTestUrl}
-		}
 	}
 	balancer := option.Outbound{
 		Type: C.TypeBalancer,
@@ -247,14 +244,6 @@ func setOutbounds(options *option.Options, input *option.Options, opt *SdmOption
 	return nil
 }
 
-func isBlockedConnectionTestUrl(d string) bool {
-	u, err := url.Parse(d)
-	if err != nil {
-		return false
-	}
-	return isBlockedDomain(u.Host)
-}
-
 func contains(slice []string, item string) bool {
 	for _, s := range slice {
 		if s == item {
@@ -266,10 +255,7 @@ func contains(slice []string, item string) bool {
 
 func setExperimental(options *option.Options, hopt *SdmOptions) error {
 	if len(hopt.ConnectionTestUrls) == 0 {
-		hopt.ConnectionTestUrls = []string{hopt.ConnectionTestUrl, "http://captive.apple.com/generate_204", "https://cp.cloudflare.com", "https://google.com/generate_204"}
-		if isBlockedConnectionTestUrl(hopt.ConnectionTestUrl) {
-			hopt.ConnectionTestUrls = []string{hopt.ConnectionTestUrl}
-		}
+		hopt.ConnectionTestUrls = []string{hopt.ConnectionTestUrl, "https://cp.cloudflare.com/generate_204", "https://google.com/generate_204", "http://captive.apple.com/generate_204"}
 	}
 	if hopt.EnableClashApi {
 		if hopt.ClashApiSecret == "" {
@@ -1188,29 +1174,6 @@ func getIPs(domains ...string) []string {
 	ipMapsMutex.Unlock()
 
 	return res
-}
-
-func isBlockedDomain(domain string) bool {
-	if strings.HasPrefix("full:", domain) {
-		return false
-	}
-	if strings.Contains(domain, "instagram") || strings.Contains(domain, "facebook") || strings.Contains(domain, "telegram") || strings.Contains(domain, "t.me") {
-		return true
-	}
-	ips := getIPs(domain)
-	if len(ips) == 0 {
-		// fmt.Println(err)
-		return true
-	}
-
-	// // Print the IP addresses associated with the domain
-	// fmt.Printf("IP addresses for %s:\n", domain)
-	// for _, ip := range ips {
-	// 	if isBlockedIP(ip) {
-	// 		return true
-	// 	}
-	// }
-	return false
 }
 
 func isBlockedIP(ip string) bool {
